@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Słownik Architekta | Angielski Zawodowy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --accent-gold: #d4af37;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --search-bg: #3d3d3d;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 0.8rem;
+        }
+
+        .search-wrapper {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 15px 25px;
+            background: var(--search-bg);
+            border: 1px solid transparent;
+            border-radius: 50px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .table-scroll {
+            max-height: 600px;
+            overflow-y: auto;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .table-scroll::-webkit-scrollbar { width: 8px; }
+        .table-scroll::-webkit-scrollbar-track { background: var(--bg-color); }
+        .table-scroll::-webkit-scrollbar-thumb { background: var(--accent-gold); border-radius: 10px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+        }
+
+        th {
+            background: var(--bg-color);
+            color: var(--accent-gold);
+            text-align: left;
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 18px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.2s ease;
+        }
+
+        tr:hover td {
+            background: rgba(212, 175, 55, 0.05);
+            color: white;
+        }
+
+        .pl-col { font-weight: 600; width: 45%; }
+        .en-col { color: var(--accent-gold); font-style: italic; }
+
+        .counter {
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .app-container { padding: 20px; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>Architect's Dictionary</h1>
+        <div class="subtitle">Słownictwo Specjalistyczne • Technikum</div>
+    </header>
+
+    <div class="search-wrapper">
+        <input type="text" id="searchInput" placeholder="Szukaj terminu...">
+    </div>
+
+    <div class="table-scroll">
+        <table id="vocabTable">
+            <thead>
+                <tr>
+                    <th>Termin Polski</th>
+                    <th>English Term</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="counter" id="itemCount">Wyrazów: 0</div>
+</div>
+
+<script>
+    const data = [
+        {pl: "Absydiol", en: "apsidiole"},
+        {pl: "Agora", en: "agora"},
+        {pl: "Akropol", en: "acropolis"},
+        {pl: "Akwedukt", en: "aqueduct"},
+        {pl: "Apsyda", en: "apse"},
+        {pl: "Apsyda gotycka", en: "Gothic apse"},
+        {pl: "Architraw", en: "architrave"},
+        {pl: "Archiwolta", en: "archivolt"},
+        {pl: "Arkada", en: "arcade"},
+        {pl: "Asymetria", en: "asymmetry"},
+        {pl: "Atrium", en: "atrium"},
+        {pl: "Attyka", en: "attic / attic wall / parapet attic"},
+        {pl: "Baldachim", en: "baldachin / canopy"},
+        {pl: "Balkon renesansowy", en: "Renaissance balcony"},
+        {pl: "Balustrada", en: "balustrade"},
+        {pl: "Baszta", en: "turret"},
+        {pl: "Baza", en: "base"},
+        {pl: "Bazylika", en: "basilica"},
+        {pl: "Belka stropowa", en: "ceiling beam"},
+        {pl: "Beton", en: "concrete"},
+        {pl: "Biforia", en: "bifora (double-arched window)"},
+        {pl: "Bruk", en: "paving / cobblestone paving"},
+        {pl: "Bryła", en: "architectural mass / built form"},
+        {pl: "Cegła", en: "brick"},
+        {pl: "Cytat architektoniczny", en: "architectural quotation"},
+        {pl: "Dach płaski", en: "flat roof"},
+        {pl: "Dach spadzisty", en: "pitched roof"},
+        {pl: "Dekoracja stiukowa", en: "stucco decoration"},
+        {pl: "Detal", en: "detail"},
+        {pl: "Dziedziniec", en: "courtyard"},
+        {pl: "Eklektyzm", en: "eclecticism"},
+        {pl: "Elewacja kamienna", en: "stone façade"},
+        {pl: "Eliptyczna kopuła", en: "elliptical dome"},
+        {pl: "Entablatura", en: "entablature"},
+        {pl: "Epistyl", en: "epistyle"},
+        {pl: "Faliste linie", en: "undulating lines / flowing lines"},
+        {pl: "Fasada", en: "façade"},
+        {pl: "Fasada falista", en: "undulating façade"},
+        {pl: "Filar", en: "pillar / pier"},
+        {pl: "Forum", en: "forum"},
+        {pl: "Fresk sufitowy", en: "ceiling fresco"},
+        {pl: "Fronton", en: "pediment"},
+        {pl: "Fryz", en: "frieze"},
+        {pl: "Fryz Rocaille", en: "Rocaille frieze"},
+        {pl: "Funkcjonalizm", en: "functionalism"},
+        {pl: "Galeria", en: "gallery"},
+        {pl: "Gargulce", en: "gargoyles"},
+        {pl: "Grube mury", en: "thick walls / massive walls"},
+        {pl: "Gzyms", en: "cornice"},
+        {pl: "Intarsja", en: "marquetry / inlay"},
+        {pl: "Ironia architektoniczna", en: "architectural irony"},
+        {pl: "Kamień", en: "stone"},
+        {pl: "Kapitel (głowica)", en: "capital"},
+        {pl: "Kapitularz", en: "chapter house"},
+        {pl: "Kariatydy", en: "caryatids"},
+        {pl: "Koloseum", en: "colosseum / amphitheatre"},
+        {pl: "Kolumnada", en: "colonnade"},
+        {pl: "Kolumna", en: "column"},
+        {pl: "Kolumienka", en: "colonette"},
+        {pl: "Konsola", en: "console / corbel"},
+        {pl: "Kopuła", en: "dome"},
+        {pl: "Kratownica", en: "truss / lattice structure"},
+        {pl: "Krenelaż", en: "crenellation / battlement"},
+        {pl: "Krużganek", en: "cloister"},
+        {pl: "Kubatura", en: "building volume / cubic capacity"},
+        {pl: "Kurtyna", en: "curtain"},
+        {pl: "Linia prosta", en: "straight line"},
+        {pl: "Loggia", en: "loggia"},
+        {pl: "Łuk", en: "arch"},
+        {pl: "Łuk ostrosłupowy (ostrołuk)", en: "pointed arch"},
+        {pl: "Łuk półokrągły", en: "semicircular arch / round arch"},
+        {pl: "Łuk przyporowy", en: "flying buttress"},
+        {pl: "Łuk triumfalny", en: "triumphal arch"},
+        {pl: "Marmur", en: "marble"},
+        {pl: "Maswerk", en: "tracery"},
+        {pl: "Masyw", en: "massif / massing"},
+        {pl: "Masywność", en: "massiveness / monumentality"},
+        {pl: "Meander", en: "meander (Greek key pattern)"},
+        {pl: "Minimalizm", en: "minimalism"},
+        {pl: "Moduł", en: "module"},
+        {pl: "Motyw", en: "motif"},
+        {pl: "Muszla dekoracyjna", en: "decorative shell / shell motif"},
+        {pl: "Neoklasycyzm", en: "neoclassicism"},
+        {pl: "Nisza", en: "niche"},
+        {pl: "Okno arkadowe", en: "arched window"},
+        {pl: "Okno dekoracyjne", en: "decorative window"},
+        {pl: "Okno lancetowate", en: "lancet window"},
+        {pl: "Okno łukowe", en: "arched window"},
+        {pl: "Okno szczelinowe", en: "slit window / arrow slit"},
+        {pl: "Okno zamkowe", en: "castle window"},
+        {pl: "Ołtarz", en: "altar"},
+        {pl: "Ornament", en: "ornament"},
+        {pl: "Ornament roślinny", en: "vegetal ornament / floral motif"},
+        {pl: "Perystyl", en: "peristyle"},
+        {pl: "Pilaster", en: "pilaster"},
+        {pl: "Pinakiel", en: "pinnacle"},
+        {pl: "Pinakle", en: "pinnacles"},
+        {pl: "Platforma", en: "platform"},
+        {pl: "Podest", en: "platform / landing"},
+        {pl: "Podium", en: "podium"},
+        {pl: "Portyk", en: "portico"},
+        {pl: "Prezbiterium", en: "presbytery / chancel"},
+        {pl: "Propylae", en: "propylaea"},
+        {pl: "Przestrzeń otwarta", en: "open space / open-plan space"},
+        {pl: "Przęsło", en: "bay"},
+        {pl: "Przypora", en: "buttress"},
+        {pl: "Putto", en: "putto"},
+        {pl: "Relief", en: "relief"},
+        {pl: "Rotunda", en: "rotunda"},
+        {pl: "Rozetka", en: "rosette / rose window"},
+        {pl: "Ruina", en: "ruin"},
+        {pl: "Rzeźba", en: "sculpture"},
+        {pl: "Schody", en: "staircase / steps"},
+        {pl: "Sklepienie eliptyczne", en: "elliptical vault"},
+        {pl: "Sklepienie gwiaździste", en: "star vault"},
+        {pl: "Sklepienie kolebkowe", en: "barrel vault"},
+        {pl: "Sklepienie krzyżowe", en: "groin vault"},
+        {pl: "Sklepienie krzyżowo-żebrowe", en: "ribbed groin vault"},
+        {pl: "Sklepienie sieciowe", en: "net vault"},
+        {pl: "Sklepienie sklepione", en: "vaulted ceiling"},
+        {pl: "Sklepienie żebrowe", en: "rib vault"},
+        {pl: "Spiczasty dach", en: "steeply pitched roof / spired roof"},
+        {pl: "Spiczaste wieżyczki", en: "spired turrets / pinnacled turrets"},
+        {pl: "Stal konstrukcyjna", en: "structural steel"},
+        {pl: "Strop żelbetowy", en: "reinforced concrete slab"},
+        {pl: "Styl dorycki", en: "Doric order"},
+        {pl: "Styl joński", en: "Ionic order"},
+        {pl: "Styl koryncki", en: "Corinthian order"},
+        {pl: "Stylizacja historyczna", en: "historicist styling / historical stylization"},
+        {pl: "Stylobat", en: "stylobate"},
+        {pl: "Symbolika", en: "symbolism"},
+        {pl: "Szczyt", en: "gable"},
+        {pl: "Szkło", en: "glass"},
+        {pl: "Sztukateria", en: "stucco detailing / ornamental plasterwork"},
+        {pl: "Taras", en: "terrace"},
+        {pl: "Trabeacja", en: "trabeation"},
+        {pl: "Transept", en: "transept"},
+        {pl: "Transparentność", en: "transparency"},
+        {pl: "Trapez", en: "trapezoid"},
+        {pl: "Triforia / Tryforium", en: "trifora / triforium"},
+        {pl: "Trójpodział", en: "tripartite division"},
+        {pl: "Tryglif", en: "triglyph"},
+        {pl: "Trzon", en: "shaft"},
+        {pl: "Tympanon", en: "tympanum"},
+        {pl: "Weranda", en: "veranda / verandah"},
+        {pl: "Wimpergi", en: "gables / decorative gables (wimpergs)"},
+        {pl: "Witraż", en: "stained glass"},
+        {pl: "Woluta", en: "volute"},
+        {pl: "Wstęga", en: "ribbon motif"},
+        {pl: "Wykusz", en: "bay window / oriel window"},
+        {pl: "Wieża", en: "tower"},
+        {pl: "Wieża kopułowa", en: "domed tower"},
+        {pl: "Wieżyczka", en: "turret"},
+        {pl: "Wieżyczka dekoracyjna", en: "decorative turret"},
+        {pl: "Zwornik", en: "keystone"},
+        {pl: "Żygacze", en: "gargoyles / waterspouts"}
+    ];
+
+    // Sortowanie alfabetyczne PL
+    data.sort((a, b) => a.pl.localeCompare(b.pl, 'pl'));
+
+    const tbody = document.querySelector('#vocabTable tbody');
+    const search = document.querySelector('#searchInput');
+    const counter = document.querySelector('#itemCount');
+
+    function displayData(items) {
+        tbody.innerHTML = items.map(item => `
+            <tr>
+                <td class="pl-col">${item.pl}</td>
+                <td class="en-col">${item.en}</td>
+            </tr>
+        `).join('');
+        counter.innerText = `Wyrazów: ${items.length}`;
+    }
+
+    search.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        const filtered = data.filter(i => 
+            i.pl.toLowerCase().includes(query) || 
+            i.en.toLowerCase().includes(query)
+        );
+        displayData(filtered);
+    });
+
+    displayData(data);
+</script>
+
+</body>
+</html>
